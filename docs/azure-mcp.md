@@ -55,7 +55,9 @@ Server povoľuje iba oficiálne ChatGPT callback adresy vrátane `https://chatgp
 
 Najprv v bežnom chate over `get_instructions` a `get_current_polls` a potom celý research jednej agentúry. Až s funkčným pripojením vytvor cloudovú naplánovanú úlohu s [pripraveným promptom](chatgpt-scheduled-prompt.txt), pluginom Political Polls a web search. Rozvrh: **každý deň 07:00 Europe/Bratislava**, aj cez víkendy, s automatickým posunom letného času. Nepoužívaj pevný UTC čas. Nasadenie Azure samo nevytvára ani neaktivuje ChatGPT úlohu. Jej prvý beh a oprávnenie publikovať treba overiť v ChatGPT.
 
-Nástroje: `get_instructions`, `get_current_polls`, `validate_poll`, `publish_poll`, `record_check`. GPT overuje skutočné články a zverejnené mandáty; server vykonáva štrukturálnu validáciu a bezpečný zápis, sám nepotvrdzuje pravdivosť obsahu článku.
+Nástroje: `get_instructions`, `get_current_polls`, `validate_poll`, `publish_poll`, `record_check`. GPT získava zverejnené mandáty z dôveryhodných podkladov vrátane výsledkov webového vyhľadávania. Otvorenie stránky nie je povinné, ak získaný obsah explicitne uvádza agentúru, pôvodný dátum zverejnenia a kompletný rozpis 150 mandátov toho istého prieskumu. Cache miss, Timeout, HTTP 403 ani paywall vtedy publikáciu neblokujú. Konkrétne údaje a URL sa ukladajú do `source.evidence`. Server vykonáva štrukturálnu validáciu a bezpečný zápis, sám nepotvrdzuje pravdivosť získaného obsahu.
+
+Po zmene promptu v repozitári nahraď aj celý text už uloženej naplánovanej úlohy v ChatGPT. Nasadenie servera nemení jej uložené zadanie.
 
 PS + Demokrati alebo iná koalícia uvedená v zdroji ako jedna položka sa ukladá ako jedna nová strana so všetkými mandátmi. GPT ju nesmie rozdeliť, pripočítať k samostatným členom ani zmiešať s alternatívnym modelom prieskumu. Ak mandáty chýbajú alebo nie sú overiteľné, zostáva posledný overený prieskum. Denný run neodosiela newsletter.
 
