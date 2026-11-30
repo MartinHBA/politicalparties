@@ -2,10 +2,14 @@ const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const { parse } = require('csv-parse/sync');
 const { DefaultAzureCredential } = require('@azure/identity');
 const { TableClient } = require('@azure/data-tables');
 const { EmailClient } = require('@azure/communication-email');
+const { createStore } = require('./lib/store');
+const { PollRepository, seatsCsv, csv } = require('./lib/polls');
+const { OAuth, mountOAuth } = require('./lib/oauth');
+const { mountMcp } = require('./lib/mcp');
+const { version } = require('./package.json');
 
 const app = express();
 app.set('trust proxy', true);
@@ -17,10 +21,6 @@ const INDEX_TEMPLATE_PATH = path.join(ROOT_DIR, 'index.html');
 const RESULTS_PATH = path.join(ROOT_DIR, 'results.html');
 const EXCLUSIONS_PATH = path.join(ROOT_DIR, 'exclusions.html');
 const PERCENT_PATH = path.join(ROOT_DIR, 'percent.html');
-
-const POLLS_FILE = path.join(ROOT_DIR, 'PollsSeats.csv');
-const PARTY_COLORS_FILE = path.join(ROOT_DIR, 'PartyColors.csv');
-const CREDIT_INFO_FILE = path.join(ROOT_DIR, 'creditInfo.csv');
 
 const DEFAULT_COLOR = '#808080';
 const DEFAULT_CREDIT = 'Zdroj neuvedeny';
@@ -44,21 +44,35 @@ let tableClientInstance;
 let emailClientInstance;
 const rateLimitCache = new Map();
 
-let partyColors = {};
-let creditInfoMap = {};
-
 const indexTemplate = fs.readFileSync(INDEX_TEMPLATE_PATH, 'utf8');
-
-bootstrapReferenceData();
+const releasePath = path.join(ROOT_DIR, 'release.json');
+const release = fs.existsSync(releasePath) ? JSON.parse(fs.readFileSync(releasePath, 'utf8')) : {};
+const store = createStore();
+const repository = new PollRepository(store);
+const oauth = new OAuth(store);
 
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(express.json({ limit: '1mb' }));
+mountOAuth(app, oauth);
+mountMcp(app, repository, oauth);
+
+app.get('/health', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const { value } = await repository.read();
+    res.json({ status: 'ok', version, commit: release.commit || null, revision: value.revision, mcp_configured: oauth.enabled });
+  } catch (error) {
+    console.error('Health check failed:', error.code || error.name);
+    res.status(503).json({ status: 'storage_unavailable', version });
+  }
+});
 
 app.use('/static', express.static(STATIC_DIR, { maxAge: '12h' }));
 
-app.get('/', (req, res) => {
+app.get('/', async (req, res) => {
   try {
-    const agencies = fetchAllAgencies();
+    const { value } = await repository.read();
+    const agencies = fetchAllAgencies(value.rows);
     const html = renderIndexPage(agencies);
     res.send(html);
   } catch (err) {
@@ -104,7 +118,7 @@ app.post('/submit_with_exclusions', (req, res) => {
   }
 });
 
-app.get('/fetch', (req, res) => {
+app.get('/fetch', async (req, res) => {
   const source = (req.query.source || '').trim();
   if (!source) {
     return res.status(400).json({ error: "Missing 'source' query parameter" });
@@ -121,7 +135,8 @@ app.get('/fetch', (req, res) => {
   console.log(`INFO: Fetch request for agency='${agency}', date='${date}'`);
 
   try {
-    const { parties, actualDate, creditInfoText } = fetchAndFilterParties(agency, date);
+    const { value } = await repository.read();
+    const { parties, actualDate, creditInfoText } = fetchAndFilterParties(agency, date, value);
     res.json({ parties, date: actualDate, creditInfo: creditInfoText });
   } catch (err) {
     console.error('ERROR: fetch handler failed', err);
@@ -231,71 +246,31 @@ app.post('/api/send-update', async (req, res) => {
   }
 });
 
-app.use((req, res, next) => {
-  if (req.method === 'GET') {
-    const fallbackPath = path.join(ROOT_DIR, req.path);
-    if (fs.existsSync(fallbackPath) && fs.statSync(fallbackPath).isFile()) {
-      return res.sendFile(fallbackPath);
-    }
-  }
-  next();
-});
-
-app.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
-});
-
-function bootstrapReferenceData() {
+// Export a consistent snapshot, including runtime updates made by the MCP server.
+app.get(['/PollsSeats.csv', '/PartyColors.csv', '/creditInfo.csv'], async (req, res) => {
   try {
-    partyColors = loadPartyColors();
-    creditInfoMap = loadCreditInfo();
-    console.log(
-      `INFO: Loaded ${Object.keys(partyColors).length} party colors and ${Object.keys(creditInfoMap).length} credit entries.`,
-    );
-  } catch (err) {
-    console.error('FATAL: Unable to load reference CSV files.', err);
-    process.exit(1);
+    const { value } = await repository.read();
+    const output = req.path === '/PollsSeats.csv' ? seatsCsv(value) : req.path === '/PartyColors.csv'
+      ? csv(Object.entries(value.colors).map(([name, color]) => ({ name, color })), ['name', 'color'])
+      : csv(Object.entries(value.credits).map(([id, text]) => ({ id, text })), ['id', 'text']);
+    res.set('Cache-Control', 'no-store').type('text/csv').send(output);
+  } catch {
+    res.status(503).send('Poll data is temporarily unavailable');
   }
+});
+// Never serve arbitrary repository files: OAuth state and local data are private.
+app.get('/index.html', (req, res) => res.redirect('/'));
+app.get('/results.html', (req, res) => res.redirect('/results'));
+app.get('/exclusions.html', (req, res) => res.redirect('/exclusions'));
+app.get('/percent.html', (req, res) => res.redirect('/percent'));
+
+if (require.main === module) {
+  app.listen(PORT, () => console.log(`Server ${version} listening on port ${PORT}`));
 }
 
-function loadPartyColors() {
-  const rows = readCsvFile(PARTY_COLORS_FILE);
-  const map = {};
-  rows.forEach((row) => {
-    const name = (row.name || '').trim();
-    const color = (row.color || '').trim();
-    if (name) {
-      map[name] = color || DEFAULT_COLOR;
-    }
-  });
-  return map;
-}
+module.exports = { app, repository, oauth };
 
-function loadCreditInfo() {
-  const rows = readCsvFile(CREDIT_INFO_FILE);
-  const map = {};
-  rows.forEach((row) => {
-    const id = (row.id || '').trim();
-    const text = (row.text || '').trim();
-    if (id) {
-      map[id] = text || DEFAULT_CREDIT;
-    }
-  });
-  return map;
-}
-
-function readCsvFile(filePath) {
-  const fileContents = fs.readFileSync(filePath, 'utf8');
-  return parse(fileContents, {
-    columns: true,
-    skip_empty_lines: true,
-    trim: true,
-    relax_column_count: true,
-  });
-}
-
-function fetchAllAgencies() {
-  const rows = readCsvFile(POLLS_FILE);
+function fetchAllAgencies(rows) {
   const agencyMap = new Map();
 
   rows.forEach((row) => {
@@ -353,8 +328,8 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
-function fetchAndFilterParties(agencyFilter, dateFilter) {
-  const rows = readCsvFile(POLLS_FILE);
+function fetchAndFilterParties(agencyFilter, dateFilter, state) {
+  const rows = state.rows;
   const parties = [];
   let actualDate = '';
   let creditInfoId = '';
@@ -384,12 +359,12 @@ function fetchAndFilterParties(agencyFilter, dateFilter) {
     parties.push({
       name: partyName,
       seats,
-      color: partyColors[partyName] || DEFAULT_COLOR,
+      color: state.colors[partyName] || DEFAULT_COLOR,
     });
   });
 
   const creditInfoText =
-    creditInfoId && creditInfoMap[creditInfoId] ? creditInfoMap[creditInfoId] : DEFAULT_CREDIT;
+    creditInfoId && state.credits[creditInfoId] ? state.credits[creditInfoId] : DEFAULT_CREDIT;
 
   return { parties, actualDate, creditInfoText };
 }
