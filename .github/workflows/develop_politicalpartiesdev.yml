@@ -8,6 +8,12 @@ on:
     branches:
       - develop
   workflow_dispatch:
+  pull_request:
+    branches: [develop]
+
+concurrency:
+  group: politicalpartiesdev-${{ github.event_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -16,26 +22,42 @@ jobs:
       contents: read #This is required for actions/checkout
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Set up Node.js version
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v6
         with:
           node-version: '24.x'
 
       - name: npm install, build, and test
         run: |
-          npm install
+          npm ci
           npm run build --if-present
           npm run test --if-present
 
+      - name: Record deployed source
+        run: |
+          node -e "require('node:fs').writeFileSync('release.json', JSON.stringify({version: require('./package.json').version, commit: process.env.GITHUB_SHA}))"
+
       - name: Upload artifact for deployment job
-        uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v6
         with:
           name: node-app
-          path: .
+          retention-days: 1
+          path: |
+            server.js
+            package.json
+            package-lock.json
+            release.json
+            lib/
+            static/
+            *.html
+            *.csv
+            node_modules/
 
   deploy:
+    if: github.ref == 'refs/heads/develop' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     needs: build
     permissions:
@@ -44,12 +66,12 @@ jobs:
 
     steps:
       - name: Download artifact from build job
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v7
         with:
           name: node-app
-      
+
       - name: Login to Azure
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_12D85F5BD4534A419221A66A1376A752 }}
           tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_5B1068DB783C46769F8599A516AA2A51 }}
@@ -62,4 +84,7 @@ jobs:
           app-name: 'politicalpartiesdev'
           slot-name: 'Production'
           package: .
-          
+
+      - name: Verify application and persistent storage
+        run: curl --fail --silent --show-error --retry 6 --retry-delay 10 --retry-all-errors https://politicalpartiesdev.azurewebsites.net/health
+

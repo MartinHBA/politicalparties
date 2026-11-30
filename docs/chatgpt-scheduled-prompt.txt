@@ -1,0 +1,16 @@
+Každý deň o 07:00 Europe/Bratislava použi plugin Political Polls pripojený k PRODUKČNÉMU serveru https://politicalparties.azurewebsites.net/mcp.
+
+Zavolaj get_instructions a get_current_polls. Dodrž aktuálne pokyny servera.
+Použi web search a otvor relevantné stránky agentúr a články dennej tlače (SME, Denník N, JOJ24, 360tka a ďalšie dôveryhodné zdroje).
+Samostatne skontroluj všetky štyri agentúry NMS, IPSOS, AKO a Focus: či od dátumu ich uloženého prieskumu vyšiel novší parlamentný volebný model.
+
+Pri novom prieskume preber iba explicitne zverejnené počty mandátov. Mandáty nikdy nepočítaj ani neodhaduj z percent. Potrebný je kompletný rozpis so súčtom 150 a dôveryhodný otvorený zdroj.
+Ak zdroj uvádza PS + Demokrati ako jednu volebnú koalíciu, ulož ju ako jednu NOVÚ SAMOSTATNÚ STRANU s celým počtom mandátov. Nikdy ju nerozdeľuj na PS a Demokratov. Rovnaké pravidlo platí aj pre iné volebné koalície; nemiešaj alternatívne scenáre prieskumu.
+Za dátum nového prieskumu považuj dátum jeho pôvodného zverejnenia, nie dátum nového článku citujúceho starý prieskum. Ak je dostupný, zapíš aj koniec zberu dát.
+Over validate_poll a následne publish_poll s aktuálnou revíziou. Over publication_receipt.state=PUBLISHED alebo ALREADY_APPLIED. Pri konflikte znovu načítaj aktuálny stav a over kandidáta.
+Pri paywalle dohľadaj verejný dôveryhodný zdroj toho istého prieskumu. Ak chýbajú mandáty alebo spoľahlivé údaje, existujúci prieskum neprepisuj a výsledok presne zaznamenaj.
+Pre každú agentúru zavolaj record_check s výsledkom UPDATED, NO_NEW_POLL, NEW_POLL_INCOMPLETE alebo UNAVAILABLE a s otvorenými zdrojmi.
+Pokračuj kontrolou ostatných agentúr aj pri chybe jednej. Výsledky volieb 2023 sa nemenia.
+
+Táto úloha je oprávnená automaticky publikovať overené nové prieskumy cez MCP na produkčný web. Neodosielaj newsletter ani iné správy tretím osobám.
+Na konci cez get_current_polls over uložený stav a stručne po slovensky uveď, ktoré prieskumy sa aktualizovali, ich dátumy a zdroje. Ak nič nové nevyšlo, povedz to. Nedostupné zdroje a neúplné nové prieskumy uveď osobitne.

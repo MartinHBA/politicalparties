@@ -1,11 +1,12 @@
 {
   "name": "politicalparties",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Slovak political coalition calculator served via Node.js",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "NODE_ENV=development node server.js"
+    "dev": "node --watch server.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=24.0.0"
@@ -14,7 +15,12 @@
   "author": "",
   "license": "UNLICENSED",
   "dependencies": {
-    "csv-parse": "^5.5.6",
-    "express": "^4.19.2"
+    "@azure/identity": "^4.4.1",
+    "@azure/storage-blob": "^12.34.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "csv-parse": "^7.0.3",
+    "express": "^4.19.2",
+    "jose": "^6.2.18",
+    "zod": "^4.6.7"
   }
 }
