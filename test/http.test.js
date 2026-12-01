@@ -60,7 +60,8 @@ test('HTTP integration: OAuth discovery, protected MCP, publication and CSV/UI a
   await t.test('an authenticated MCP write immediately updates fetch, page dropdown and downloaded CSV', async () => {
     const poll = { agency: 'NMS', published_on: '2026-11-29', source: { url: 'https://example.com/poll', title: 'Nový prieskum',
       publisher: 'Denná tlač', evidence: 'NMS 29. novembra: PS + Demokrati získava 80 mandátov, SMER-SD získava 70 mandátov.' },
-    parties: [{ name: 'PS + Demokrati', seats: 80 }, { name: 'SMER-SD', seats: 70 }] };
+    parties: [{ name: 'PS + Demokrati', seats: 80 }, { name: 'SMER-SD', seats: 70 }],
+    percentages: [{ name: 'PS + Demokrati', percent: 40 }, { name: 'SMER-SD', percent: 30 }, { name: 'SNS', percent: 4 }] };
     const preview = await client.callTool({ name: 'validate_poll', arguments: { poll } });
     assert.equal(preview.structuredContent.outcome, 'READY');
     const published = await client.callTool({ name: 'publish_poll', arguments: { poll, expected_revision: preview.structuredContent.revision } });
@@ -71,6 +72,16 @@ test('HTTP integration: OAuth discovery, protected MCP, publication and CSV/UI a
     assert.match(current.creditInfo, /https:\/\/example.com\/poll/);
     assert.match(await (await fetch(base)).text(), /NMS - 29.11.2026/);
     assert.match(await (await fetch(`${base}/PollsSeats.csv`)).text(), /29.11.2026,NMS,PS \+ Demokrati,80/);
+    const modelsResponse = await fetch(`${base}/api/model-polls`);
+    assert.equal(modelsResponse.headers.get('cache-control'), 'no-store');
+    const models = (await modelsResponse.json()).polls;
+    const nmsModel = models.find(p => p.agency === 'NMS');
+    assert.equal(nmsModel.published_on, '2026-11-29');
+    assert.equal(nmsModel.parties.find(p => p.name === 'PS + Demokrati').percent, 40);
+    assert.equal(nmsModel.parties.find(p => p.name === 'PS + Demokrati').coalition, true);
+    assert.equal(nmsModel.parties.find(p => p.name === 'SNS').percent, 4);
+    assert.ok(!nmsModel.parties.some(p => ['PS', 'Demokrati'].includes(p.name)));
+    assert.equal(nmsModel.parties.find(p => p.name === 'KDH').percent, 0);
     const check = await client.callTool({ name: 'record_check', arguments: { agency: 'NMS', outcome: 'UPDATED', urls: ['https://example.com/poll'], notes: 'Novší prieskum bol overený a publikovaný.' } });
     assert.equal(check.structuredContent.check_receipt.outcome, 'UPDATED');
     const status = await client.callTool({ name: 'get_current_polls', arguments: {} });

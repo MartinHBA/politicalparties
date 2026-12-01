@@ -7,6 +7,7 @@ const { TableClient } = require('@azure/data-tables');
 const { EmailClient } = require('@azure/communication-email');
 const { createStore } = require('./lib/store');
 const { PollRepository, seatsCsv, csv } = require('./lib/polls');
+const { modelPolls } = require('./lib/model-polls');
 const { OAuth, mountOAuth } = require('./lib/oauth');
 const { mountMcp } = require('./lib/mcp');
 const { version } = require('./package.json');
@@ -91,6 +92,16 @@ app.get('/exclusions', (req, res) => {
 
 app.get('/percent', (req, res) => {
   res.sendFile(PERCENT_PATH);
+});
+
+app.get('/api/model-polls', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const { value } = await repository.read();
+    res.json({ polls: modelPolls(value) });
+  } catch {
+    res.status(503).json({ error: 'Prieskumy sa nepodarilo načítať. Skúste to znova.' });
+  }
 });
 
 app.post('/submit', (req, res) => {
@@ -759,8 +770,8 @@ function renderUnsubscribeMessage(message) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Odber e-mailov | Politické strany</title>
-  <link rel="stylesheet" href="/static/ui.css?v=1.2.0">
-  <script src="/static/ui.js?v=1.2.0" defer></script>
+  <link rel="stylesheet" href="/static/ui.css?v=1.3.0">
+  <script src="/static/ui.js?v=1.3.0" defer></script>
 </head>
 <body data-page="subscription">
   <header id="site-header"></header>
