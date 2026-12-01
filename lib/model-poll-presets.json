@@ -1,0 +1,93 @@
+[
+  {
+    "agency": "NMS",
+    "published_on": "2026-11-11",
+    "source": {
+      "url": "https://nms.global/sk/volebny-model-november-2026/",
+      "publisher": "NMS Market Research Slovakia",
+      "title": "Volebný model november 2026"
+    },
+    "parties": [
+      { "name": "PS", "percent": 19.2 },
+      { "name": "SMER-SD", "percent": 17.9 },
+      { "name": "REPUBLIKA", "percent": 13 },
+      { "name": "Slovensko(OĽANO)", "percent": 9.8 },
+      { "name": "SaS", "percent": 7.9 },
+      { "name": "HLAS-SD", "percent": 7.4 },
+      { "name": "KDH", "percent": 5 },
+      { "name": "Demokrati", "percent": 4.9 },
+      { "name": "Maďarská aliancia", "percent": 3.1 },
+      { "name": "Právo na pravdu", "percent": 3 },
+      { "name": "SME RODINA", "percent": 2.3 }
+    ]
+  },
+  {
+    "agency": "IPSOS",
+    "published_on": "2026-11-22",
+    "source": {
+      "url": "https://www.ipsos.com/sk-sk/ipsos-dennik-n-prieskum-volebnych-preferencii-november-2026",
+      "publisher": "Ipsos / Denník N",
+      "title": "Prieskum volebných preferencií november 2026",
+      "data_url": "https://www.ipsos.com/sites/default/files/ct/news/documents/2026-10/IPSOS%20-%20Tla%C4%8Dov%C3%A1%20spr%C3%A1va%20-%20Reprezentat%C3%ADvny%20prieskum%20politick%C3%BDch%20preferenci%C3%AD%2022.%2011.%202026.pdf"
+    },
+    "parties": [
+      { "name": "PS + Demokrati", "percent": 24.1, "coalition": true },
+      { "name": "SMER-SD", "percent": 17.2 },
+      { "name": "REPUBLIKA", "percent": 12.3 },
+      { "name": "Slovensko(OĽANO)", "percent": 10.8 },
+      { "name": "SaS", "percent": 8.5 },
+      { "name": "KDH", "percent": 6.9 },
+      { "name": "HLAS-SD", "percent": 6.8 },
+      { "name": "Maďarská aliancia", "percent": 4.3 },
+      { "name": "Právo na pravdu", "percent": 2.4 },
+      { "name": "SME RODINA", "percent": 2 },
+      { "name": "Za ľudí", "percent": 1.4 },
+      { "name": "SNS", "percent": 1 }
+    ]
+  },
+  {
+    "agency": "AKO",
+    "published_on": "2026-10-30",
+    "source": {
+      "url": "https://spravy.stvr.sk/2026/10/ps-by-s-naskokom-pred-smerom-vyhralo-volby-ukazal-prieskum-ako-s-opozicnymi-stranami-by-ziskalo-vladnu-vacsinu/",
+      "publisher": "STVR / TASR",
+      "title": "Prieskum AKO, október 2026"
+    },
+    "parties": [
+      { "name": "PS", "percent": 19.1 },
+      { "name": "SMER-SD", "percent": 16.6 },
+      { "name": "REPUBLIKA", "percent": 10.4 },
+      { "name": "Slovensko(OĽANO)", "percent": 9.9 },
+      { "name": "SaS", "percent": 8.6 },
+      { "name": "HLAS-SD", "percent": 8.2 },
+      { "name": "KDH", "percent": 7.3 },
+      { "name": "Demokrati", "percent": 5.1 },
+      { "name": "SNS", "percent": 4.5 },
+      { "name": "Maďarská aliancia", "percent": 4.4 },
+      { "name": "Právo na pravdu", "percent": 2.9 },
+      { "name": "SME RODINA", "percent": 2.1 }
+    ]
+  },
+  {
+    "agency": "Focus",
+    "published_on": "2026-11-25",
+    "source": {
+      "url": "https://spravy.stvr.sk/2026/11/prieskum-focus-vidi-na-cele-koaliciu-ps-a-demokratov-smer-ma-takmer-o-pat-percent-menej/",
+      "publisher": "STVR / TASR / 360tka",
+      "title": "Prieskum Focus, november 2026"
+    },
+    "parties": [
+      { "name": "PS + Demokrati", "percent": 22.2, "coalition": true },
+      { "name": "SMER-SD", "percent": 17.3 },
+      { "name": "REPUBLIKA", "percent": 11.2 },
+      { "name": "Slovensko(OĽANO)", "percent": 10.4 },
+      { "name": "HLAS-SD", "percent": 8.8 },
+      { "name": "SaS", "percent": 6.6 },
+      { "name": "KDH", "percent": 6.1 },
+      { "name": "Maďarská aliancia", "percent": 4.4 },
+      { "name": "SNS", "percent": 3.3 },
+      { "name": "Právo na pravdu", "percent": 3.1 },
+      { "name": "SME RODINA", "percent": 2.9 }
+    ]
+  }
+]

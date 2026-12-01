@@ -122,3 +122,36 @@ test('a published PS + Demokrati coalition remains one new party without splitti
   assert.equal(state.colors['PS + Demokrati'], '#808080');
   assert.equal(parse(seatsCsv(state), { columns: true }).find(row => row.agency === 'NMS').name, 'PS + Demokrati');
 });
+
+test('same-poll percentages can be added atomically without changing any mandates, and retries are idempotent', async t => {
+  const { repository, store } = fixture(t);
+  const poll = candidate();
+  await repository.publish(poll, 0);
+  const before = (await repository.read()).value;
+  poll.percentages = [{ name: 'Progresívne Slovensko', percent: 30 }, { name: 'SMER-SD', percent: 25 }, { name: 'Demokrati', percent: 4.9 }];
+  assert.equal((await repository.preview(poll)).outcome, 'READY');
+  assert.equal((await repository.publish(poll, 1)).revision, 2);
+  const after = (await repository.read()).value;
+  assert.deepEqual(after.rows, before.rows);
+  assert.deepEqual((await store.read('polls/history/1')).value, before);
+  assert.equal((await repository.status()).polls.find(p => p.agency === 'NMS').percentages[0].name, 'PS');
+  assert.equal((await repository.publish(poll, 1)).state, 'ALREADY_APPLIED');
+  poll.percentages[0].percent = 31;
+  await assert.rejects(repository.publish(poll, 2), /odlišné percentá/);
+  assert.deepEqual((await repository.read()).value, after);
+});
+
+test('invalid percentages or mixed coalition scenarios never change the stored poll', async t => {
+  const { repository } = fixture(t);
+  const before = (await repository.read()).value;
+  for (const percentages of [
+    [{ name: 'PS', percent: -1 }, { name: 'SMER-SD', percent: 30 }],
+    [{ name: 'PS', percent: 60 }, { name: 'SMER-SD', percent: 50 }],
+    [{ name: 'PS', percent: 30 }, { name: 'Progresívne Slovensko', percent: 20 }],
+    [{ name: 'PS', percent: 30 }, { name: 'Demokrati', percent: 4 }],
+    [{ name: 'PS + Demokrati', percent: 30 }, { name: 'PS', percent: 20 }, { name: 'SMER-SD', percent: 25 }],
+  ]) {
+    await assert.rejects(repository.publish({ ...candidate(), percentages }, 0));
+  }
+  assert.deepEqual((await repository.read()).value, before);
+});

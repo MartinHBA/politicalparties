@@ -3,6 +3,7 @@ const path = require('path');
 const fs = require('fs');
 const { createStore } = require('./lib/store');
 const { PollRepository, seatsCsv, csv } = require('./lib/polls');
+const { modelPolls } = require('./lib/model-polls');
 const { OAuth, mountOAuth } = require('./lib/oauth');
 const { mountMcp } = require('./lib/mcp');
 const { version } = require('./package.json');
@@ -68,6 +69,16 @@ app.get('/exclusions', (req, res) => {
 
 app.get('/percent', (req, res) => {
   res.sendFile(PERCENT_PATH);
+});
+
+app.get('/api/model-polls', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const { value } = await repository.read();
+    res.json({ polls: modelPolls(value) });
+  } catch {
+    res.status(503).json({ error: 'Prieskumy sa nepodarilo načítať. Skúste to znova.' });
+  }
 });
 
 app.post('/submit', (req, res) => {
