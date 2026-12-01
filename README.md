@@ -16,6 +16,7 @@ On first use, the server imports the CSV files in the project root into a persis
 - `/fetch` – REST endpoint returning poll data for the selected agency/date
 - `/submit` and `/submit_with_exclusions` – coalition combination calculators
 - `/results`, `/exclusions`, `/percent` – auxiliary pages
+- `/api/model-polls` – dated, sourced percentages for the model, plus other known parties at zero
 - `/static/*` – static assets (images, CSV with percentages, etc.)
 - `/PollsSeats.csv`, `/PartyColors.csv`, `/creditInfo.csv` – consistent CSV exports of current live data
 - `/health` – application version and persistent storage readiness
@@ -32,5 +33,9 @@ Each update validates 150 seats, the original publication date and unique partie
 The calculator, coalition results, exclusions, percentage model and error page share the same responsive interface and locally hosted Source Sans 3 / Source Serif 4 fonts. The UI uses native JavaScript and SVG, with no external UI libraries or font CDNs. Existing Google Analytics is enabled only on the two deployed Azure domains.
 
 Coalition selection updates the existing chart in place. Returning from results restores the session's source, selection and manual seat edits. The results identify applied exclusions and distinguish an empty calculation from a filter with no matches. SVG, PNG, JPEG, CSV and Excel exports and browser print/PDF remain available.
+
+The percentage model offers the latest verified percentage dataset for each of the four agencies. Switching the source or restoring it resets local edits; parties without a reported percentage stay available at zero and are marked as such. A joint PS + Demokrati poll has one coalition slider (7% threshold), with no separate member sliders. Individual polls restore PS and Demokrati separately. User scenarios remain browser-local.
+
+`lib/model-poll-presets.json` supplies sourced initial percentages for the current polls, including published values below the threshold. MCP publications may provide the optional `percentages` array (`name`, `percent`, optional `coalition` and `color`). These values are validated and archived atomically with the poll. Missing percentages can also be added to the identical existing poll; conflicting same-date values require review. The daily server instructions request this enrichment. A newer seat-only publication leaves the last verified percentages available with their original date; percentages are never inferred from seats, and the original published-seat calculator remains independent of the illustrative model.
 
 Page assets include the release version in their URLs. Deployment verification waits for the exact source commit and checks all pages, UI assets, font subsets, protected MCP and stored poll datasets.
