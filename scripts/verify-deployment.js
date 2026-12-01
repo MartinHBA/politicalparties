@@ -33,6 +33,20 @@ async function main() {
     assert.equal(data.parties.reduce((sum, row) => sum + row.seats, 0), 150);
   }
   assert.equal((await request('/')).status, 200);
+  const modelResponse = await request('/api/model-polls');
+  assert.equal(modelResponse.status, 200);
+  assert.equal(modelResponse.headers.get('cache-control'), 'no-store');
+  const { polls: models } = await modelResponse.json();
+  assert.deepEqual([...new Set(models.map(p => p.agency))].sort(), ['AKO', 'Focus', 'IPSOS', 'NMS']);
+  for (const model of models) {
+    assert.match(model.published_on, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(model.source.url.startsWith('https://'));
+    assert.ok(model.parties.some(p => p.percent >= 7));
+    assert.ok(model.parties.every(p => Number.isFinite(p.percent) && p.percent >= 0 && p.percent <= 100));
+    if (model.parties.some(p => /Demokrati/.test(p.name) && p.coalition)) {
+      assert.ok(!model.parties.some(p => ['PS', 'Demokrati'].includes(p.name)));
+    }
+  }
   for (const route of ['/', '/results', '/exclusions', '/percent', '/missing-page']) {
     const response = await request(route);
     assert.equal(response.status, route === '/missing-page' ? 404 : 200);
@@ -51,7 +65,7 @@ async function main() {
       assert.ok((await font.arrayBuffer()).byteLength > 10000, 'Font asset is missing or incomplete');
     }
   }
-  console.log(JSON.stringify({ ...health, base, verified: ['release', 'persistent_snapshot', 'oauth_discovery', 'mcp_auth_required', 'private_files', 'all_five_datasets', 'all_pages', 'ui_assets', 'local_fonts'] }));
+  console.log(JSON.stringify({ ...health, base, verified: ['release', 'persistent_snapshot', 'oauth_discovery', 'mcp_auth_required', 'private_files', 'all_five_datasets', 'all_pages', 'model_poll_sources', 'ui_assets', 'local_fonts'] }));
 }
 
 main().catch(error => { console.error(error.message); process.exitCode = 1; });

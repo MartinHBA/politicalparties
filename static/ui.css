@@ -194,9 +194,16 @@ svg { display: block; }
 .explanation-panel { border-left: 1px solid var(--line); padding-left: 25px; }
 .explanation-panel h3 { font-size: 17px; margin-bottom: 13px; }
 .explanation-panel p { color: var(--muted); font-size: 14px; margin-top: 11px; line-height: 1.7; }
+.model-poll-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 16px 24px; border-top: 1px solid var(--line); padding: 21px 0; }
+.model-poll-picker { flex: 1; min-width: 0; }
+.model-poll-picker label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.model-poll-picker select { appearance: none; width: 100%; max-width: 410px; padding: 10px 32px 10px 12px; font-size: 16px; border: 1px solid var(--line); background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2370757e' stroke-width='1.5'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; }
+.model-poll-toolbar > p { flex-basis: 100%; margin: 0; font-size: 14px; }
+.model-poll-toolbar .model-poll-help { margin-top: -8px; }
+.model-poll-toolbar a { text-decoration: underline; text-underline-offset: 3px; }
 .model-layout { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); align-items: start; gap: 45px; padding-top: 23px; border-top: 1px solid var(--line); margin-bottom: 45px; }
 .model-controls > .result-toolbar { border-bottom: 0; padding-bottom: 20px; }
-#model-source { font-size: 13px; margin-bottom: 23px; }
+.model-unmeasured { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
 .model-row { padding: 15px 0; border-bottom: 1px solid var(--line); }
 .model-row:first-child { padding-top: 0; }
 .model-row-top { display: flex; align-items: center; gap: 9px; }
@@ -305,6 +312,8 @@ svg { display: block; }
   .exclusion-actions .button { width: 100%; }
   .explanation-panel { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0 0; }
   .model-layout { grid-template-columns: 1fr; gap: 30px; padding-top: 20px; }
+  .model-poll-picker { flex-basis: 100%; }
+  .model-poll-picker select { max-width: none; }
   .model-right { padding-left: 0; border-left: 0; border-top: 2px solid var(--ink); padding-top: 20px; }
   .model-results-scroll { max-height: none; overflow: visible; }
   .model-row input[type=range] { height: 24px; margin-block: 10px; }
