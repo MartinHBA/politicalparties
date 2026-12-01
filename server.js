@@ -139,6 +139,8 @@ app.get('/results.html', (req, res) => res.redirect('/results'));
 app.get('/exclusions.html', (req, res) => res.redirect('/exclusions'));
 app.get('/percent.html', (req, res) => res.redirect('/percent'));
 
+app.use((req, res) => res.status(404).sendFile(path.join(ROOT_DIR, '404.html')));
+
 if (require.main === module) {
   app.listen(PORT, () => console.log(`Server ${version} listening on port ${PORT}`));
 }
