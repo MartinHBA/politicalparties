@@ -264,6 +264,8 @@ app.get('/results.html', (req, res) => res.redirect('/results'));
 app.get('/exclusions.html', (req, res) => res.redirect('/exclusions'));
 app.get('/percent.html', (req, res) => res.redirect('/percent'));
 
+app.use((req, res) => res.status(404).sendFile(path.join(ROOT_DIR, '404.html')));
+
 if (require.main === module) {
   app.listen(PORT, () => console.log(`Server ${version} listening on port ${PORT}`));
 }
@@ -751,23 +753,25 @@ async function ensureSubscriberToken(subscriber) {
 }
 
 function renderUnsubscribeMessage(message) {
-  return `<!DOCTYPE html>
+  return `<!doctype html>
 <html lang="sk">
 <head>
-<meta charset="utf-8" />
-<title>Odhlásenie z emailov</title>
-<style>
-  body { font-family: Arial, sans-serif; background-color: #f6f6f6; margin: 0; padding: 0; }
-  .wrapper { max-width: 480px; margin: 10vh auto; background: #ffffff; padding: 32px; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); text-align: center; }
-  h1 { font-size: 1.4rem; margin-bottom: 1rem; color: #222; }
-  p { color: #444; font-size: 1rem; margin: 0; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Odber e-mailov | Politické strany</title>
+  <link rel="stylesheet" href="/static/ui.css?v=1.2.0">
+  <script src="/static/ui.js?v=1.2.0" defer></script>
 </head>
-<body>
-  <div class="wrapper">
-    <h1>Aktualizácie webu</h1>
-    <p>${message}</p>
-  </div>
+<body data-page="subscription">
+  <header id="site-header"></header>
+  <main class="page-width">
+    <section class="subpage-hero status-page">
+      <h1>Odber e-mailov</h1>
+      <p class="subpage-copy">${escapeHtml(message)}</p>
+      <a class="button secondary" href="/">Otvoriť kalkulačku</a>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
 </body>
 </html>`;
 }

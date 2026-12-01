@@ -50,6 +50,7 @@ jobs:
             package.json
             package-lock.json
             release.json
+            scripts/verify-deployment.js
             lib/
             static/
             *.html
@@ -85,6 +86,13 @@ jobs:
           slot-name: 'Production'
           package: .
 
-      - name: Verify application and persistent storage
-        run: curl --fail --silent --show-error --retry 6 --retry-delay 10 --retry-all-errors https://politicalpartiesdev.azurewebsites.net/health
+      - name: Verify deployed source, all pages, fonts and persistent storage
+        run: |
+          for attempt in $(seq 1 12); do
+            if node scripts/verify-deployment.js https://politicalpartiesdev.azurewebsites.net "$GITHUB_SHA"; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
 
