@@ -26,3 +26,11 @@ The MCP agent researches the latest NMS, IPSOS, AKO and Focus polls using web se
 Each update validates 150 seats, the original publication date and unique parties, archives the previous snapshot and uses an ETag condition to prevent lost concurrent updates. Poll rows, credits, colors, sources and the revision are committed together in one private JSON snapshot; `PollsSeats.csv` is generated from that snapshot. The repository CSV files are bootstrap data, not files rewritten inside the deployment package.
 
 `develop` deploys to `politicalpartiesdev`, `main` to `politicalparties`. Their storage containers and OAuth registrations are separate. See [Azure and ChatGPT setup](docs/azure-mcp.md) and the [daily 07:00 task prompt](docs/chatgpt-scheduled-prompt.txt).
+
+## Interface
+
+The calculator, coalition results, exclusions, percentage model and error page share the same responsive interface and locally hosted Source Sans 3 / Source Serif 4 fonts. The UI uses native JavaScript and SVG, with no external UI libraries or font CDNs. Existing Google Analytics is enabled only on the two deployed Azure domains.
+
+Coalition selection updates the existing chart in place. Returning from results restores the session's source, selection and manual seat edits. The results identify applied exclusions and distinguish an empty calculation from a filter with no matches. SVG, PNG, JPEG, CSV and Excel exports and browser print/PDF remain available.
+
+Page assets include the release version in their URLs. Deployment verification waits for the exact source commit and checks all pages, UI assets, font subsets, protected MCP and stored poll datasets.

@@ -1,171 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sk">
-
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QXR2KE4GRN"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-
-        gtag('config', 'G-QXR2KE4GRN');
-    </script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Výsledky</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            margin: 0;
-            padding: 0;
-        }
-
-        .combination {
-            border-bottom: 1px solid #ccc;
-            padding: 10px;
-            margin-bottom: 10px;
-        }
-
-        .combination-title {
-            font-weight: bold;
-            margin-bottom: 5px;
-        }
-
-        .party {
-            display: inline-block;
-            margin-right: 10px;
-        }
-
-        .party-color {
-            display: inline-block;
-            width: 14px;
-            height: 14px;
-            border: 1px solid #ccc;
-            margin-right: 5px;
-        }
-
-        #sticky-container {
-            position: sticky;
-            top: 0;
-            background: #f5f5f5;
-            /* light gray */
-            padding: 10px;
-            border-bottom: 1px solid #ccc;
-            /* light gray border */
-            box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.1);
-            /* slight drop-shadow */
-            z-index: 1;
-            /* Ensures the divs stay on top of other content */
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        #selectedOption {
-            font-weight: bold;
-        }
-
-        #HelpMsg {
-            margin-bottom: 0;
-            /* remove space below the message */
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Možné parlamentné koalície podľa vášho výberu strán, mandátov a vzájomných vylúčení.">
+  <title>Možné koalície | Politické strany</title>
+  <link rel="preload" href="/static/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/ui.css?v=1.2.0">
+  <script src="/static/ui.js?v=1.2.0" defer></script>
+  <script src="/static/results.js?v=1.2.0" defer></script>
+  <script src="/static/analytics.js?v=1.2.0" defer></script>
 </head>
-
-<body>
-    <div id="sticky-container">
-        <div id="selectedOption"></div>
-        <script>
-            var selectedOption = localStorage.getItem('selectedOption');
-            var agencyDate = localStorage.getItem('agencyDate');
-            if (selectedOption) {
-                document.getElementById('selectedOption').textContent = selectedOption + ' - ' + agencyDate;
-            }
-        </script>
-        <div>
-            <div class="row valign-wrapper" style="background-color: #e0e0e0; border-radius: 5px; padding: 10px 0;">
-                <div class="col s5" style="display: flex; align-items: center; padding-left: 20px;">
-                    <div id="HelpMsg">Prehľad koalícií s minimálnym počtom strán potrebných na parlamentnú väčšinu.</div>
-                </div>
-            </div>
-            
-            <div id="HelpMsg">Zobrazuj kombinácie so zvolenými stranami:</div>
-            <div id="checkboxes"></div>
+<body data-page="results">
+  <header id="site-header"></header>
+  <main class="page-width">
+    <section class="subpage-hero">
+      <a class="breadcrumb" href="/">Späť na kalkulačku</a>
+      <p class="eyebrow" id="selectedOption">Koaličná kalkulačka</p>
+      <h1>Možné koalície</h1>
+      <p class="subpage-copy">Kombinácie s najmenej 76 mandátmi. Zúžte výsledky výberom strán alebo zmeňte ich zoradenie.</p>
+      <p class="calculation-context" id="results-context" hidden></p>
+    </section>
+    <div class="results-layout">
+      <aside class="filter-panel panel" aria-label="Filtrovanie koalícií">
+        <h2>Strany v kombináciách</h2>
+        <p>Vypnutá strana sa v zobrazených koalíciách neobjaví.</p>
+        <div id="checkboxes" class="filter-list"></div>
+      </aside>
+      <section aria-label="Výsledky výpočtu">
+        <div class="result-toolbar">
+          <strong id="result-count" aria-live="polite">Načítavam koalície</strong>
+          <select id="result-sort" class="field-select" aria-label="Zoradiť koalície">
+            <option value="fewest">Najmenej strán</option>
+            <option value="seats">Najviac mandátov</option>
+          </select>
         </div>
+        <div id="combinations"></div>
+      </section>
     </div>
-    <div id="combinations"></div>
-  
-    <script>
-        const data = JSON.parse(localStorage.getItem('chartData'));
-        const checkboxesDiv = document.getElementById('checkboxes');
-        const combinationsDiv = document.getElementById('combinations');
-
-        let activeParties = {};
-
-        data.forEach((combination) => {
-            combination.labels.forEach((label) => {
-                if (!activeParties[label]) {
-                    activeParties[label] = true;
-                    const checkbox = document.createElement('input');
-                    checkbox.type = 'checkbox';
-                    checkbox.id = label;
-                    checkbox.checked = true;
-
-                    checkbox.addEventListener('change', () => {
-                        activeParties[label] = checkbox.checked;
-                        renderCombinations();
-                    });
-
-                    const labelForCheckbox = document.createElement('label');
-                    labelForCheckbox.htmlFor = label;
-                    labelForCheckbox.appendChild(document.createTextNode(label));
-
-                    checkboxesDiv.appendChild(checkbox);
-                    checkboxesDiv.appendChild(labelForCheckbox);
-                }
-            });
-        });
-
-        function renderCombinations() {
-            combinationsDiv.innerHTML = '';
-            data.forEach((combination, index) => {
-                if (combination.labels.some(label => !activeParties[label])) {
-                    return;
-                }
-
-                const combinationDiv = document.createElement('div');
-                combinationDiv.className = 'combination';
-
-                const totalSeats = combination.values.reduce((a, b) => a + b, 0);
-
-                const combinationTitle = document.createElement('div');
-                combinationTitle.className = 'combination-title';
-                combinationTitle.textContent = `Kombinácia ${index + 1} - Mandátov spolu: ${totalSeats}`;
-                combinationDiv.appendChild(combinationTitle);
-
-                combination.labels.forEach((label, i) => {
-                    const partyDiv = document.createElement('div');
-                    partyDiv.className = 'party';
-
-                    const partyColor = document.createElement('span');
-                    partyColor.className = 'party-color';
-                    partyColor.style.backgroundColor = combination.colors[i]; // Use the color assigned to the party
-                    partyDiv.appendChild(partyColor);
-
-                    const partyText = document.createTextNode(`${label}: ${combination.values[i]} mandátov`);
-                    partyDiv.appendChild(partyText);
-
-                    combinationDiv.appendChild(partyDiv);
-                });
-
-                combinationsDiv.appendChild(combinationDiv);
-            });
-        }
-
-        renderCombinations(); // Initial render
-    </script>
+  </main>
+  <footer id="site-footer"></footer>
 </body>
-
 </html>

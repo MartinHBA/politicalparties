@@ -1,164 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sk">
-
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QXR2KE4GRN"></script>
-    <script>
-        window.dataLayer = window.dataLayer || [];
-        function gtag() { dataLayer.push(arguments); }
-        gtag('js', new Date());
-
-        gtag('config', 'G-QXR2KE4GRN');
-    </script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vzájomné Vylúčenia</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
-  <style>
-    .grid-container {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      grid-gap: 1rem;
-      align-items: center;
-    }
-
-    .col {
-      grid-column-end: span 5;
-    }
-
-    .col-small {
-      grid-column-end: span 2;
-    }
-     .btn-container {
-      margin-top: 20px; /* Added some top margin for spacing */
-    }
-    .custom-btn {
-    width: 100%;
-    margin: 3 auto; /* This will center the button within the grid cell */
-}
-
-  </style>
-  <script>
-    const valuesArray = JSON.parse(localStorage.getItem('partyNames')) || [];
-    const parties = JSON.parse(localStorage.getItem('partiesData')) || [];
-
-    //load data from cookies
-    document.addEventListener("DOMContentLoaded", function() {
-    loadExclusionPairs();
-});
-
-
-    function generateDropdown(selectedValue = '') {
-    let dropdown = `<select class="browser-default">`;
-    for (const value of valuesArray) {
-        let selected = value === selectedValue ? 'selected' : '';
-        dropdown += `<option value="${value}" ${selected}>${value.charAt(0).toUpperCase() + value.slice(1)}</option>`;
-    }
-    dropdown += `</select>`;
-    return dropdown;
-}
-
-
-    function addAnotherPair(firstParty = '', secondParty = '') {
-    const pairsContainer = document.getElementById('pairsContainer');
-    const newPair = document.createElement('div');
-    newPair.className = 'pair grid-container';
-    newPair.innerHTML = `
-    <div class="col">
-      <div class="input-field">${generateDropdown(firstParty)}</div>
-    </div>
-    <div class="col">
-      <div class="input-field">${generateDropdown(secondParty)}</div>
-    </div>
-    <div class="col-small">
-      <button class="btn btn-small waves-effect waves-light red" onclick="removePair(event)" style="margin: 0 auto;">-</button>
-    </div>
-  `;
-    pairsContainer.appendChild(newPair);
-}
-
-    function removePair(event) {
-      const pairElement = event.target.parentElement.parentElement;
-      pairElement.parentElement.removeChild(pairElement);
-    }
-
-    function loadExclusionPairs() {
-    var name = "myExclusions=";
-    var decodedCookie = decodeURIComponent(document.cookie);
-    var ca = decodedCookie.split(';');
-    for(var i = 0; i < ca.length; i++) {
-        var c = ca[i];
-        while (c.charAt(0) == ' ') {
-            c = c.substring(1);
-        }
-        if (c.indexOf(name) == 0) {
-            var exclusionPairs = JSON.parse(c.substring(name.length, c.length));
-            // Use exclusionPairs to populate form
-            for (const pair of exclusionPairs) {
-                addAnotherPair(pair.FirstParty, pair.SecondParty);
-            }
-        }
-    }
-}
-
-
-    function displaySelectedPairs() {
-      const pairs = document.getElementsByClassName('pair');
-      const exclusionPairs = [];
-
-      for (const pair of pairs) {
-        const selects = pair.getElementsByTagName('select');
-        const FirstParty = selects[0].value;
-        const SecondParty = selects[1].value;
-        exclusionPairs.push({ FirstParty, SecondParty });
-      }
-
-      // save data to cookie
-      var date = new Date();
-      date.setTime(date.getTime() + (30 * 24 * 60 * 60 * 1000)); // 30 days in the future
-      var expires = ";expires=" + date.toUTCString();
-      document.cookie = "myExclusions=" + JSON.stringify(exclusionPairs) + expires + ";path=/";
-
-      fetch('/submit_with_exclusions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: `exclusions=${encodeURIComponent(JSON.stringify(exclusionPairs))}&parties=${encodeURIComponent(JSON.stringify(parties))}`,
-      })
-        .then((response) => response.json())
-        .then((data) => {
-          localStorage.setItem('chartData', JSON.stringify(data));
-          window.location.href = '/results';
-        })
-        .catch((error) => console.error(error));
-    }
-
-  </script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Nastavte, ktoré dvojice politických strán nemajú byť súčasťou jednej koalície.">
+  <title>Vzájomné vylúčenia | Politické strany</title>
+  <link rel="preload" href="/static/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/ui.css?v=1.2.0">
+  <script src="/static/ui.js?v=1.2.0" defer></script>
+  <script src="/static/exclusions.js?v=1.2.0" defer></script>
+  <script src="/static/analytics.js?v=1.2.0" defer></script>
 </head>
-
-<body>
-  <div class="container">
-    <div id="pairsContainer"></div>
-    <div class="grid-container btn-container">
-      <div class="col">
-        <button class="btn waves-effect waves-light custom-btn" onclick="addAnotherPair()">Pridaj Vzájomné Vylúčenie
-          <i class="material-icons right">add</i>
-        </button>
-      </div>
-      <div class="col">
-        <button class="btn waves-effect waves-light custom-btn" onclick="displaySelectedPairs()">Odoslať
-          <i class="material-icons right">send</i>
-        </button>
-      </div>
-      <div class="col-small"></div> <!-- Empty column to match the exclusion pairs layout -->
+<body data-page="exclusions">
+  <header id="site-header"></header>
+  <main class="page-width">
+    <section class="subpage-hero">
+      <a class="breadcrumb" href="/">Späť na kalkulačku</a>
+      <h1>Vzájomné vylúčenia</h1>
+      <p class="subpage-copy">Vyberte dvojice strán, ktoré spolu nemajú byť v jednej koalícii. Kalkulačka ich pri výpočte vynechá.</p>
+    </section>
+    <div class="exclusion-layout">
+      <section class="exclusion-card panel" aria-label="Nastavenie dvojíc">
+        <h2>Nezlučiteľné dvojice</h2>
+        <p>Každý riadok predstavuje jednu dvojicu strán.</p>
+        <div id="pairsContainer"></div>
+        <div class="exclusion-actions">
+          <button class="button secondary" id="add-pair" type="button"><span data-icon="plus"></span>Pridať dvojicu</button>
+          <button class="button primary" id="calculate-exclusions" type="button">Vypočítať koalície</button>
+        </div>
+        <p id="exclusion-error" class="error-message" role="alert" hidden></p>
+      </section>
+      <aside class="explanation-panel">
+        <h3>Ako vylúčenia fungujú?</h3>
+        <p>Ak napríklad zvolíte PS a SMER-SD, vo výsledkoch nebude žiadna koalícia, v ktorej by boli obe tieto strany súčasne.</p>
+        <p>Vylúčenie platí obojstranne. Môžete pridať viac dvojíc a neskôr ich upraviť.</p>
+        <p>Počet mandátov každej strany zostáva rovnaký. Mení sa iba zoznam prípustných koalícií.</p>
+      </aside>
     </div>
-  </div>
-  <div id="selectedPairs"></div>
+  </main>
+  <footer id="site-footer"></footer>
 </body>
-
 </html>
