@@ -770,8 +770,8 @@ function renderUnsubscribeMessage(message) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Odber e-mailov | Politické strany</title>
-  <link rel="stylesheet" href="/static/ui.css?v=1.3.0">
-  <script src="/static/ui.js?v=1.3.0" defer></script>
+  <link rel="stylesheet" href="/static/ui.css?v=1.3.1">
+  <script src="/static/ui.js?v=1.3.1" defer></script>
 </head>
 <body data-page="subscription">
   <header id="site-header"></header>
