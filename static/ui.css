@@ -224,7 +224,7 @@ svg { display: block; }
 .model-results .combination-title { font-size: 16px; }
 .model-results .combination-total strong { font-size: 28px; }
 .model-results .combination-members { font-size: 13px; }
-.model-results-scroll { max-height: 450px; overflow: auto; padding-right: 5px; }
+.model-results-scroll { overflow: visible; }
 .model-results .filter-list { display: flex; gap: 5px 13px; flex-wrap: wrap; padding-bottom: 8px; }
 .model-results .filter-list label { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; font-size: 13px; cursor: pointer; }
 .model-results .filter-list input { width: 15px; height: 15px; }
@@ -315,7 +315,6 @@ svg { display: block; }
   .model-poll-picker { flex-basis: 100%; }
   .model-poll-picker select { max-width: none; }
   .model-right { padding-left: 0; border-left: 0; border-top: 2px solid var(--ink); padding-top: 20px; }
-  .model-results-scroll { max-height: none; overflow: visible; }
   .model-row input[type=range] { height: 24px; margin-block: 10px; }
   .model-row-bottom { font-size: 13px; }
 }
