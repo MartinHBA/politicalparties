@@ -1,6 +1,7 @@
 (() => {
   let parties=[],polls=[],sequence=0,revision=0,pending,controller;
   const controls=document.getElementById('sliders'),output=document.getElementById('combinations-list'),picker=document.getElementById('model-poll'),reset=document.getElementById('loadCSV'),add=document.getElementById('addSlider'),error=document.getElementById('model-error');
+  const tabs=document.getElementById('agency-tabs'),unavailable=document.getElementById('model-unavailable');
   const edited=()=>{document.getElementById('model-edited').hidden=false;};
   function calculate(){
     const qualifying=parties.filter(p=>p.percent>=(p.coalition?7:5)),votes=qualifying.reduce((sum,p)=>sum+p.percent,0),quotient=votes/151;
@@ -18,21 +19,34 @@
   });calculate();}
   function applyPoll(){
     const poll=polls.find(p=>p.id===picker.value);if(!poll)return;
+    clearTimeout(pending);controller?.abort();++revision;
+    tabs.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.agency===poll.agency)));
+    const available=poll.available!==false;
+    reset.disabled=!available;add.disabled=!available;unavailable.hidden=available;
+    unavailable.textContent=available?'':`Pre prieskum ${poll.agency} z ${poll.published_on.split('-').reverse().join('.')} zatiaľ nie sú dostupné overené percentá. Vyberte iný prieskum.`;
     parties=poll.parties.map(p=>({...p,id:++sequence,included:true,seats:0}));
     document.getElementById('model-edited').hidden=true;
-    const source=document.getElementById('model-source');source.replaceChildren(document.createTextNode(`Základ: ${poll.agency} · ${poll.published_on.split('-').reverse().join('.')} · `));
-    const link=UI.el('a','',poll.source.publisher);link.href=poll.source.url;link.target='_blank';link.rel='noopener noreferrer';source.append(link);
-    render();
+    const source=document.getElementById('model-source');source.replaceChildren(document.createTextNode(`Základ: ${poll.agency} · ${poll.published_on.split('-').reverse().join('.')}`));
+    if(poll.source?.url){const link=UI.el('a','',poll.source.publisher);link.href=poll.source.url;link.target='_blank';link.rel='noopener noreferrer';source.append(document.createTextNode(' · '),link);}
+    if(available)render();
+    else{controls.replaceChildren();output.replaceChildren();document.getElementById('model-filters').replaceChildren();document.getElementById('model-chart').replaceChildren();document.getElementById('total').textContent='0.0';}
   }
   async function load(){
     reset.disabled=true;error.hidden=true;
     try{
       const response=await fetch('/api/model-polls',{cache:'no-store'});if(!response.ok)throw new Error('Prieskumy sa nepodarilo načítať. Skúste to znova.');
       const data=await response.json();if(!data.polls?.length)throw new Error('Zatiaľ nie sú dostupné percentá prieskumov.');polls=data.polls;
-      picker.replaceChildren(...polls.map(p=>{const option=UI.el('option','',`${p.agency} · ${p.published_on.split('-').reverse().join('.')}`);option.value=p.id;return option;}));
-      picker.disabled=false;add.disabled=false;reset.textContent='Obnoviť prieskum';applyPoll();
+      picker.replaceChildren(...polls.map(p=>{const option=UI.el('option','',`${p.agency} - ${p.published_on.split('-').reverse().join('.')}`);option.value=p.id;return option;}));
+      tabs.replaceChildren();
+      ['NMS','IPSOS','AKO','Focus'].forEach(agency=>{
+        const poll=polls.find(p=>p.agency===agency);if(!poll)return;
+        const button=UI.el('button','agency-tab',agency);button.type='button';button.dataset.agency=agency;
+        button.addEventListener('click',()=>{picker.value=poll.id;applyPoll();});tabs.append(button);
+      });
+      try{const selected=localStorage.getItem('selectedOption'),poll=polls.find(p=>`${p.agency} - ${p.published_on.split('-').reverse().join('.')}`===selected);if(poll)picker.value=poll.id;}catch{/* Storage may be unavailable. Start with the latest poll. */}
+      picker.disabled=false;reset.innerHTML=`${UI.icon('reset')}Reset`;applyPoll();
     }catch(e){error.textContent=e.message;error.hidden=false;reset.textContent='Skúsiť znova';}
-    finally{reset.disabled=false;}
+    finally{if(!polls.length)reset.disabled=false;}
   }
   picker.addEventListener('change',applyPoll);
   reset.addEventListener('click',()=>polls.length?applyPoll():load());

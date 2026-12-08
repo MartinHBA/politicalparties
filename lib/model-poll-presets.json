@@ -47,25 +47,31 @@
   },
   {
     "agency": "AKO",
-    "published_on": "2026-10-30",
+    "published_on": "2026-12-01",
     "source": {
-      "url": "https://spravy.stvr.sk/2026/10/ps-by-s-naskokom-pred-smerom-vyhralo-volby-ukazal-prieskum-ako-s-opozicnymi-stranami-by-ziskalo-vladnu-vacsinu/",
-      "publisher": "STVR / TASR",
-      "title": "Prieskum AKO, október 2026"
+      "url": "https://joj24.noviny.sk/prieskumy/1294265-volebny-prieskum-ako-pre-joj-24-november-2026",
+      "publisher": "JOJ 24",
+      "title": "PS a Demokrati s náskokom, Smer druhý. Nový prieskum JOJ 24 ukázal, ako by vyzeral parlament"
     },
     "parties": [
-      { "name": "PS", "percent": 19.1 },
-      { "name": "SMER-SD", "percent": 16.6 },
-      { "name": "REPUBLIKA", "percent": 10.4 },
-      { "name": "Slovensko(OĽANO)", "percent": 9.9 },
-      { "name": "SaS", "percent": 8.6 },
-      { "name": "HLAS-SD", "percent": 8.2 },
-      { "name": "KDH", "percent": 7.3 },
-      { "name": "Demokrati", "percent": 5.1 },
-      { "name": "SNS", "percent": 4.5 },
-      { "name": "Maďarská aliancia", "percent": 4.4 },
-      { "name": "Právo na pravdu", "percent": 2.9 },
-      { "name": "SME RODINA", "percent": 2.1 }
+      { "name": "PS + Demokrati", "percent": 24.2, "coalition": true },
+      { "name": "SMER-SD", "percent": 17.2 },
+      { "name": "REPUBLIKA", "percent": 10.7 },
+      { "name": "Slovensko(OĽANO)", "percent": 8.7 },
+      { "name": "SaS", "percent": 8.4 },
+      { "name": "HLAS-SD", "percent": 8.1 },
+      { "name": "KDH", "percent": 7.9 },
+      { "name": "SNS", "percent": 4.4 },
+      { "name": "Maďarská aliancia", "percent": 3.6 },
+      { "name": "SME RODINA", "percent": 3.1 },
+      { "name": "Právo na pravdu", "percent": 2 },
+      { "name": "Kotlebovci - ĽSNS", "percent": 0.5 },
+      { "name": "Bratia Slovenska", "percent": 0.3 },
+      { "name": "KSS", "percent": 0.2 },
+      { "name": "SDKÚ-DS", "percent": 0.2 },
+      { "name": "Strana vidieka", "percent": 0.2 },
+      { "name": "Konzervatívci - KÚ", "percent": 0.2 },
+      { "name": "Starostovia a NK", "percent": 0.1 }
     ]
   },
   {
