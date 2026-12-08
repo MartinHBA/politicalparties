@@ -40,6 +40,15 @@ async function main() {
   assert.deepEqual([...new Set(models.map(p => p.agency))].sort(), ['AKO', 'Focus', 'IPSOS', 'NMS']);
   for (const model of models) {
     assert.match(model.published_on, /^\d{4}-\d{2}-\d{2}$/);
+    const currentDate = rows.filter(row => row.agency === model.agency).map(row => {
+      const [day, month, year] = row.date.split('.');
+      return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+    }).sort().at(-1);
+    assert.ok(model.published_on >= currentDate, `${model.agency}: stale model poll`);
+    if (model.available === false) {
+      assert.deepEqual(model.parties, []);
+      continue;
+    }
     assert.ok(model.source.url.startsWith('https://'));
     assert.ok(model.parties.some(p => p.percent >= 7));
     assert.ok(model.parties.every(p => Number.isFinite(p.percent) && p.percent >= 0 && p.percent <= 100));

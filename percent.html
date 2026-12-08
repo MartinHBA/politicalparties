@@ -7,10 +7,10 @@
   <title>Vlastný volebný model | Politické strany</title>
   <link rel="preload" href="/static/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/ui.css?v=1.3.1">
-  <script src="/static/ui.js?v=1.3.1" defer></script>
-  <script src="/static/model.js?v=1.3.1" defer></script>
-  <script src="/static/analytics.js?v=1.3.1" defer></script>
+  <link rel="stylesheet" href="/static/ui.css?v=1.3.2">
+  <script src="/static/ui.js?v=1.3.2" defer></script>
+  <script src="/static/model.js?v=1.3.2" defer></script>
+  <script src="/static/analytics.js?v=1.3.2" defer></script>
 </head>
 <body data-page="model">
   <header id="site-header"></header>
@@ -20,11 +20,15 @@
       <h1>Vlastný volebný model</h1>
       <p class="subpage-copy">Upravte preferencie strán a sledujte rozdelenie 150 mandátov. Prepočet platí iba pre tento model.</p>
     </section>
+    <section class="poll-toolbar" aria-label="Výber prieskumu">
+      <div class="poll-picker"><div><label for="model-poll">Prieskum ako základ</label><select id="model-poll" disabled><option>Načítavam prieskumy…</option></select></div></div>
+      <div id="agency-tabs" class="agency-tabs" role="group" aria-label="Agentúry"></div>
+    </section>
     <section class="model-poll-toolbar" aria-label="Základ modelu">
-      <div class="model-poll-picker"><label for="model-poll">Prieskum ako základ</label><select id="model-poll" disabled><option>Načítavam prieskumy…</option></select></div>
-      <button class="button secondary small-button" id="loadCSV" type="button" disabled><span data-icon="reset"></span>Obnoviť prieskum</button>
+      <button class="button secondary small-button" id="loadCSV" type="button" title="Obnoviť hodnoty vybraného prieskumu" disabled><span data-icon="reset"></span>Reset</button>
       <p class="muted" id="model-source" role="status"></p>
-      <p class="muted model-poll-help">Prepnutie prieskumu nahradí vaše úpravy. Strany bez uvedeného percenta ponechávame na skúšanie s hodnotou 0 %.</p>
+      <p class="muted model-poll-help">Prepnutie prieskumu nahradí vaše úpravy. Reset obnoví percentá, strany aj výber pre koalície podľa vybraného prieskumu. Strany bez uvedeného percenta ponechávame na skúšanie s hodnotou 0 %.</p>
+      <p class="error-message" id="model-unavailable" role="status" hidden></p>
       <p class="error-message" id="model-error" role="alert" hidden></p>
     </section>
     <div class="model-layout">

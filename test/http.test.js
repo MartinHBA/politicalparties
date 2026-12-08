@@ -91,6 +91,24 @@ test('HTTP integration: OAuth discovery, protected MCP, publication and CSV/UI a
     assert.equal((await repository.status()).revision, 1);
   });
 
+  await t.test('the model exposes the current seat-only poll and becomes editable after percentage enrichment', async () => {
+    repository.now = () => new Date('2026-12-08T07:00:00Z');
+    const poll = { agency: 'AKO', published_on: '2026-12-02', source: { url: 'https://example.com/ako',
+      title: 'Nový prieskum AKO', publisher: 'Testovací zdroj', evidence: 'AKO 2. decembra: PS získava 80 mandátov a SMER-SD získava 70 mandátov.' },
+      parties: [{ name: 'PS', seats: 80 }, { name: 'SMER-SD', seats: 70 }] };
+    await repository.publish(poll, 1);
+    assert.match(await (await fetch(base)).text(), /AKO - 02.12.2026/);
+    let ako = (await (await fetch(`${base}/api/model-polls`)).json()).polls.find(p => p.agency === 'AKO');
+    assert.equal(ako.id, 'AKO:2026-12-02');
+    assert.equal(ako.available, false);
+    assert.deepEqual(ako.parties, []);
+    poll.percentages = [{ name: 'PS', percent: 40 }, { name: 'SMER-SD', percent: 30 }];
+    await repository.publish(poll, 2);
+    ako = (await (await fetch(`${base}/api/model-polls`)).json()).polls.find(p => p.agency === 'AKO');
+    assert.equal(ako.available, true);
+    assert.equal(ako.parties.find(p => p.name === 'PS').percent, 40);
+  });
+
   await t.test('hostile browser origins and unsupported MCP methods are rejected', async () => {
     assert.equal((await fetch(`${base}/mcp`, { headers: { authorization, origin: 'https://attacker.example' } })).status, 403);
     assert.equal((await fetch(`${base}/mcp`, { headers: { authorization } })).status, 405);
